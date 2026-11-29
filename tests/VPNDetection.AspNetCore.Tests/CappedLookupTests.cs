@@ -88,7 +88,7 @@ public class CappedLookupTests
             Assert.Equal(HttpStatusCode.OK, (await host.GetTestClient().GetAsync("/")).StatusCode);
         }
 
-        var entry = Assert.Single(logged.Entries.Where(e => e.Category.Contains("VPNDetection", StringComparison.Ordinal)));
+        var entry = Assert.Single(logged.Entries, IsOurs);
         Assert.Equal(LogLevel.Error, entry.Level);
         Assert.Contains("quota_exceeded", entry.Message, StringComparison.Ordinal);
     }
@@ -110,7 +110,7 @@ public class CappedLookupTests
         var body = JsonDocument.Parse(await (await host.GetTestClient().GetAsync("/")).Content.ReadAsStringAsync()).RootElement;
 
         Assert.True(body.GetProperty("result").GetBoolean());
-        Assert.Empty(logged.Entries.Where(e => e.Level >= LogLevel.Warning));
+        Assert.DoesNotContain(logged.Entries, e => e.Level >= LogLevel.Warning);
     }
 
     [Fact]
@@ -132,7 +132,7 @@ public class CappedLookupTests
         await host.GetTestClient().GetAsync("/");
 
         Assert.Contains("quota_exceeded", Assert.Single(lines), StringComparison.Ordinal);
-        Assert.Empty(logged.Entries.Where(e => e.Category.Contains("VPNDetection", StringComparison.Ordinal)));
+        Assert.DoesNotContain(logged.Entries, IsOurs);
     }
 
     [Fact]
@@ -165,10 +165,13 @@ public class CappedLookupTests
 
         Assert.Equal(expect.GetProperty("failOpen").GetProperty("passes").GetBoolean(), passed.IsSuccessStatusCode);
         Assert.Equal(expect.GetProperty("failClosed").GetProperty("passes").GetBoolean(), refused.IsSuccessStatusCode);
-        var entry = Assert.Single(logged.Entries.Where(e => e.Category.Contains("VPNDetection", StringComparison.Ordinal)));
+        var entry = Assert.Single(logged.Entries, IsOurs);
         Assert.Equal(LogLevel.Error, entry.Level);
         Assert.Contains(expect.GetProperty("log").GetProperty("names").GetString()!, entry.Message, StringComparison.Ordinal);
     }
+
+    // What the middleware logged, as against the host's own entries.
+    private static bool IsOurs(Entry entry) => entry.Category.Contains("VPNDetection", StringComparison.Ordinal);
 
     private static async Task<IHost> Host(Action<VPNDetectionOptions> configure, CapturedLogs? logs = null)
         => await new HostBuilder()
