@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.1 - 2026-11-29
+
+### Features
+
+- Require VPNDetection 7.1.0: a capped answer raises CappedAnswerException, a `VpnDetectionException` of the same kind, so an app reading `Lookup.Error` can match it; the middleware still fails open on a capped lookup and logs it ([`4cf0a88`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/4cf0a88a38beffd99ae1adfbf9a47d562ffc7422))
+
 ## 5.0.0 - 2026-11-29
 
 ### Breaking changes
