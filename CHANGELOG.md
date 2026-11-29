@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 4.1.7 - 2026-11-29
+
+### Features
+
+- Require VPNDetection 6.8.0: an answer without is_vpn reads ([`4722edf`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/4722edf67cb579991307a6abd3d382c5b29ca503))
+
+### Fixes
+
+- README: the free plan's lookups, with a key and without one ([`8565e83`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/8565e83c5718f9f78c8a42911268c52ceeb76f3f))
+
 ## 4.1.6 - 2026-11-28
 
 ### Fixes
