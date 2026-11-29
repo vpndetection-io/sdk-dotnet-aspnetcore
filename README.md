@@ -147,6 +147,10 @@ if (found?.Error is not null)
 
 Set `FailClosed = true` to block instead. Private addresses are answered locally and never fail, so this will not lock you out in development.
 
+### When your lookups with every field are used
+
+A key past its organization's allowance of lookups with every field (a free key's for the UTC day, or a paid key's quota or overage cap) is answered with the basics and `cap_reached` true. The client raises that answer as `quota_exceeded`, so the middleware treats it as a failed lookup: the request passes with the error on `Lookup.Error` and no answer attached, no `BlockCondition` is evaluated, and `FailClosed` refuses it as it refuses any failed lookup. It is also logged at error level through your app's `ILogger`, naming `quota_exceeded`, at most once a minute per middleware, so the one site that fails open still hears that its protection has stopped. Set `OnError` to send that line somewhere else. A request whose lookup was not capped logs nothing.
+
 ## Cost and latency
 
 Answers are cached per middleware for an hour, so a returning visitor costs nothing, and private addresses never leave the process. A cache miss is one request to our API, bounded at 2500 ms by default and not retried: on a request path, failing open fast beats holding a visitor while we retry. Both are adjustable, and so is the cache, through a client you build yourself and pass as `Client`.
@@ -163,9 +167,7 @@ Beyond a few million distinct visitors a day, stop calling the API per request: 
 
 ## Absent is not false
 
-The free plan leaves out `IsHosting`, `IsCdn`, the four proxy flags, the seven network and service flags from `IsCarrier` to `IsBittorrent`, `IsBot`, `Bot`, `Company`, `Abuse` and the AS's `Type`, and of the detail behind each flag it answers only Tor's and relay's. A field your plan does not include is `null`, which means "not in your plan" rather than "checked, and no". `Asn.Type` is a `string`, so an answer without it reads an empty string.
-
-`IsVpn` is a `bool` that is absent from a free key's answer past its organization's full answers for the day, when `TrialExpired` is true, and reads `false` there: a `false` then means "not in this answer", never "not a VPN". A `BlockCondition` on `is_vpn` against such an answer never matches and is reported as a member the plan does not serve.
+The free plan leaves out `IsHosting`, `IsCdn`, the four proxy flags, the seven network and service flags from `IsCarrier` to `IsBittorrent`, `IsBot`, `Bot`, `Company`, `Abuse` and the AS's `Type`, and of the detail behind each flag it answers only Tor's and relay's. A field your plan does not include is `null`, which means "not in your plan" rather than "checked, and no". `Asn.Type` is a `string?`, and `IsVpn` a `bool?`: both read `null` on an answer without them, never an empty string or `false`.
 
 ```csharp
 found.Result.IsHosting == true   // when you only want the flag
