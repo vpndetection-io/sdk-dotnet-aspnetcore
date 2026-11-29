@@ -17,7 +17,7 @@ dotnet add package VPNDetection.AspNetCore
 
 Targets `net8.0`, so it loads on .NET 8 and every later runtime.
 
-No API key needed to start. Without one, a lookup is on Unlimited, the free plan, which answers VPN, Tor and relay detection, with no daily or monthly cap. A paid plan's key adds the hosting, CDN and proxy flags, the provider behind each flag, whether a bot uses the address (`is_bot`), whose bot it is (`bot`) and the AS's type: create one in the [console](https://app.vpndetection.io). A free account tries every field.
+Lookups need no API key to try: the free plan answers each address's first lookups of the day without one, with VPN, Tor and relay detection. A free API key answers your organization's first lookups each day with every field, and the basics with no cap. The Data plan answers every field on every lookup, the hosting, CDN and proxy flags, the provider behind each flag, whether a bot uses the address (`is_bot`), whose bot it is (`bot`) and the AS's type among them: create a key in the [console](https://app.vpndetection.io).
 
 ```csharp
 using VPNDetection.AspNetCore;
@@ -163,7 +163,9 @@ Beyond a few million distinct visitors a day, stop calling the API per request: 
 
 ## Absent is not false
 
-Unlimited, with a key or without one, leaves out `IsHosting`, `IsCdn`, the four proxy flags, the seven network and service flags from `IsCarrier` to `IsBittorrent`, `IsBot`, `Bot`, `Company`, `Abuse` and the AS's `Type`, and of the detail behind each flag it answers only Tor's and relay's. A field your plan does not include is `null`, which means "not in your plan" rather than "checked, and no". `Asn.Type` is a `string`, so an answer without it reads an empty string.
+The free plan leaves out `IsHosting`, `IsCdn`, the four proxy flags, the seven network and service flags from `IsCarrier` to `IsBittorrent`, `IsBot`, `Bot`, `Company`, `Abuse` and the AS's `Type`, and of the detail behind each flag it answers only Tor's and relay's. A field your plan does not include is `null`, which means "not in your plan" rather than "checked, and no". `Asn.Type` is a `string`, so an answer without it reads an empty string.
+
+`IsVpn` is a `bool` that is absent from a free key's answer past its organization's full answers for the day, when `TrialExpired` is true, and reads `false` there: a `false` then means "not in this answer", never "not a VPN". A `BlockCondition` on `is_vpn` against such an answer never matches and is reported as a member the plan does not serve.
 
 ```csharp
 found.Result.IsHosting == true   // when you only want the flag
