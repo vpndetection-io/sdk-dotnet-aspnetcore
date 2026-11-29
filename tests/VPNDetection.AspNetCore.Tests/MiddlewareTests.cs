@@ -182,6 +182,32 @@ public class MiddlewareTests
         Assert.Contains("asn.type", warning, StringComparison.Ordinal);
     }
 
+    // A free key past its organization's full answers for the day gets the basics: no is_vpn, and
+    // trial_expired true. The visitor passes with the answer attached, IsVpn reads false, and the
+    // condition naming is_vpn is reported as a member the plan does not serve, never matched.
+    [Fact]
+    public async Task AConditionOnIsVpnNeverBlocksTheBasicsAndIsReportedMissing()
+    {
+        var (basics, _) = Stub.Serving(
+            """{"ip":"$IP","is_relay":false,"is_tor":false,"trial_expired":true""" + KeylessAsn + "}");
+        var warnings = new List<string>();
+        using var host = await Host(o =>
+        {
+            o.Client = basics;
+            o.IpSelector = _ => PublicIp;
+            o.BlockCondition = new[] { new Condition { ["is_vpn"] = true } };
+            o.OnWarn = warnings.Add;
+        });
+
+        var body = await Json(host, "/");
+
+        Assert.True(body.GetProperty("attached").GetBoolean());
+        Assert.Equal(PublicIp, body.GetProperty("ip").GetString());
+        Assert.Equal(JsonValueKind.Null, body.GetProperty("error").ValueKind);
+        Assert.False(body.GetProperty("is_vpn").GetBoolean());
+        Assert.Contains("is_vpn", Assert.Single(warnings), StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task AConditionOnTheAsTypeBlocksWhereTheAnswerCarriesIt()
     {
