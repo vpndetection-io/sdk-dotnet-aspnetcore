@@ -2,6 +2,7 @@ using System;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using VPNDetection.Middleware;
 
 namespace VPNDetection.AspNetCore;
@@ -28,6 +29,12 @@ public sealed class VPNDetectionOptions : MiddlewareOptions<HttpContext>
 /// Without a <c>BlockCondition</c> this only enriches: the answer lands on
 /// <c>HttpContext.Items</c>, read with <see cref="HttpContextExtensions.GetVPNDetection"/>, and
 /// what it means is your endpoint's decision.
+/// <para>
+/// A lookup whose organization's lookups with every field are used is a failed one
+/// (<c>quota_exceeded</c>): the request passes with the failure on <see cref="Lookup.Error"/> and no
+/// answer attached, <c>FailClosed</c> refuses it, and the app's logger records an error naming it
+/// at most once a minute, unless <c>OnError</c> names another place.
+/// </para>
 /// </remarks>
 public sealed class VPNDetectionMiddleware
 {
@@ -41,9 +48,15 @@ public sealed class VPNDetectionMiddleware
     private readonly Core<HttpContext> core;
     private readonly Func<HttpContext, Lookup, Task> onBlocked;
 
-    public VPNDetectionMiddleware(RequestDelegate next, VPNDetectionOptions options)
+    public VPNDetectionMiddleware(
+        RequestDelegate next, VPNDetectionOptions options, ILogger<VPNDetectionMiddleware>? logger = null)
     {
         ArgumentNullException.ThrowIfNull(options);
+        // The app's own logger, at error level, unless the caller said where the error goes.
+        if (options.OnError is null && logger is not null)
+        {
+            options.OnError = message => logger.LogError("{Message}", message);
+        }
         this.next = next;
         this.core = new Core<HttpContext>(options, IpSelectors.Default);
         this.onBlocked = options.OnBlocked ?? RefuseAsync;
