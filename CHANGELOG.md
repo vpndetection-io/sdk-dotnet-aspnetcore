@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.0 - 2026-11-29
+
+### Breaking changes
+
+- Require VPNDetection 7.0.0: a capped lookup raises quota_exceeded and the middleware logs it: the request fails open with the error on `Lookup.Error` and no answer attached (`FailClosed` refuses it), an error is logged through the app's `ILogger` at most once a minute, `OnError` replaces that, and `IsVpn` and `Asn.Type` are nullable ([`132ff80`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/132ff80a83560cd812fc1dc79bcfa2568f24cbbe))
+
 ## 4.1.7 - 2026-11-29
 
 ### Features
