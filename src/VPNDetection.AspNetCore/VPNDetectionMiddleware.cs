@@ -30,10 +30,11 @@ public sealed class VPNDetectionOptions : MiddlewareOptions<HttpContext>
 /// <c>HttpContext.Items</c>, read with <see cref="HttpContextExtensions.GetVPNDetection"/>, and
 /// what it means is your endpoint's decision.
 /// <para>
-/// A lookup whose organization's lookups with every field are used is a failed one
-/// (<c>quota_exceeded</c>): the request passes with the failure on <see cref="Lookup.Error"/> and no
-/// answer attached, <c>FailClosed</c> refuses it, and the app's logger records an error naming it
-/// at most once a minute, unless <c>OnError</c> names another place.
+/// A lookup refused because the organization's quota is spent (<c>quota_exceeded</c>, a 429) is a
+/// failed one: the request passes with the failure on <see cref="Lookup.Error"/> and no answer
+/// attached, and <c>FailClosed</c> refuses it. An answer whose <c>cap_reached</c> is true (none is
+/// today) is raised the same way, and the app's logger records an error naming it at most once a
+/// minute, unless <c>OnError</c> names another place.
 /// </para>
 /// </remarks>
 public sealed class VPNDetectionMiddleware

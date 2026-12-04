@@ -17,7 +17,7 @@ dotnet add package VPNDetection.AspNetCore
 
 Targets `net8.0`, so it loads on .NET 8 and every later runtime.
 
-Lookups need no API key to try: the free plan answers each address's first lookups of the day without one, with VPN, Tor and relay detection. A free API key answers your organization's first lookups each day with every field, and the basics with no cap. The Data plan answers every field on every lookup, the hosting, CDN and proxy flags, the provider behind each flag, whether a bot uses the address (`is_bot`), whose bot it is (`bot`) and the AS's type among them: create a key in the [console](https://app.vpndetection.io).
+**Start with a free API key**, no card needed: create one in the [console](https://app.vpndetection.io) and pass it in. A free key answers the core answer on its organization's quota: VPN, Tor and relay detection, the hostname, and the country and network behind the address. Past the quota, each lookup fails with `quota_exceeded` until the quota resets, and the middleware lets the request through ([When a lookup fails](#when-a-lookup-fails)). The Data plan answers every field, the hosting, CDN and proxy flags, the provider behind each flag, whether a bot uses the address (`is_bot`), whose bot it is (`bot`) and the AS's type among them.
 
 ```csharp
 using VPNDetection.AspNetCore;
@@ -73,7 +73,7 @@ new[]
 }
 ```
 
-Values are matched by equality, strings without regard to case. An array means any-of. A term on a member the answer holds as a list, such as `pubproxy`'s `protocols` or the `web` rows, matches when any one element does: `new Condition { ["web"] = new Condition { ["port"] = 443 } }` blocks an address with a web server on port 443, and every member of an object term must hold on the same row. `Bound.Gte`, `Gt`, `Lte` and `Lt` compare numbers and chain into a range (`Bound.Gte(5).AndLt(100)`); every bound you give must hold. A condition on `is_bot` or `asn.type` needs a paid plan's key: without one the answer lacks the member, so the term never matches and `OnMissingField` reports it by its path. Members set to `false` or `null` are ignored, so a condition states the signals you act on; one that constrains nothing would match every request, and is refused when the app starts rather than silently blocking all your traffic.
+Values are matched by equality, strings without regard to case. An array means any-of. A term on a member the answer holds as a list, such as `pubproxy`'s `protocols` or the `web` rows, matches when any one element does: `new Condition { ["web"] = new Condition { ["port"] = 443 } }` blocks an address with a web server on port 443, and every member of an object term must hold on the same row. `Bound.Gte`, `Gt`, `Lte` and `Lt` compare numbers and chain into a range (`Bound.Gte(5).AndLt(100)`); every bound you give must hold. A condition on `is_bot` or `asn.type` needs a Data plan key: on a free key the answer lacks the member, so the term never matches and `OnMissingField` reports it by its path. Members set to `false` or `null` are ignored, so a condition states the signals you act on; one that constrains nothing would match every request, and is refused when the app starts rather than silently blocking all your traffic.
 
 Replace the refusal with `OnBlocked`:
 
@@ -98,7 +98,7 @@ app.UseVPNDetection(o =>
 });
 ```
 
-The verdict is on the answer as `user_agent` (`lookup.Result.UserAgent`: the agent it names, its kind, and `Verified`, `Spoofed`, `Unverifiable` or `Not_bot`), so with `AllowBots` on a condition can refuse a forged crawler: `new Condition { ["user_agent"] = new Condition { ["verdict"] = "spoofed" } }`. Any other agent, or none, is not sent, since its verdict could only be `Not_bot`. One address is looked up with at most four crawler agents an hour: past those its lookup sends none, and a request passes as a crawler only where the answer's `Bot.Verified` is true. It is off by default, which keeps one cached answer per address rather than one per agent. `AllowBots` reads the verdict, a paid plan's member, so an app without a key, or on a free key past its organization's full answers for the day, gets no bot pass: no answer carries a verdict, nothing is let through and `OnMissingField` says so once.
+The verdict is on the answer as `user_agent` (`lookup.Result.UserAgent`: the agent it names, its kind, and `Verified`, `Spoofed`, `Unverifiable` or `Not_bot`), so with `AllowBots` on a condition can refuse a forged crawler: `new Condition { ["user_agent"] = new Condition { ["verdict"] = "spoofed" } }`. Any other agent, or none, is not sent, since its verdict could only be `Not_bot`. One address is looked up with at most four crawler agents an hour: past those its lookup sends none, and a request passes as a crawler only where the answer's `Bot.Verified` is true. It is off by default, which keeps one cached answer per address rather than one per agent. `AllowBots` reads the verdict, a Data plan member, so an app on a free key gets no bot pass: no answer carries a verdict, nothing is let through and `OnMissingField` says so once.
 
 ## Where the client address comes from
 
@@ -135,7 +135,7 @@ If the address resolves to a private one, the middleware says so once through `O
 
 ## When a lookup fails
 
-The request is let through, and the reason is on `Lookup.Error`. Our outage should not become yours, so a network failure, an exhausted quota or a rejected key all fail open.
+The request is let through, and the reason is on `Lookup.Error`. Our outage should not become yours, so a network failure, a spent quota or a rejected key all fail open.
 
 ```csharp
 var found = context.GetVPNDetection();
@@ -147,9 +147,9 @@ if (found?.Error is not null)
 
 Set `FailClosed = true` to block instead. Private addresses are answered locally and never fail, so this will not lock you out in development.
 
-### When your lookups with every field are used
+### When your quota is spent
 
-A key past its organization's allowance of lookups with every field (a free key's for the UTC day, or a paid key's quota or overage cap) is answered with the basics and `cap_reached` true. The client raises that answer as `quota_exceeded`, so the middleware treats it as a failed lookup: the request passes with the error on `Lookup.Error` and no answer attached, no `BlockCondition` is evaluated, and `FailClosed` refuses it as it refuses any failed lookup. It is also logged at error level through your app's `ILogger`, naming `quota_exceeded`, at most once a minute per middleware, so the one site that fails open still hears that its protection has stopped. Set `OnError` to send that line somewhere else. A request whose lookup was not capped logs nothing.
+A key whose organization has spent its quota, or a paid key that has reached its overage cap, is refused with a `429` without `Retry-After`, which the client raises as `quota_exceeded` and never retries until the quota resets. The middleware treats it as any failed lookup: the request passes with the error on `Lookup.Error` and no answer attached, no `BlockCondition` is evaluated, and `FailClosed` refuses it. An answer whose `cap_reached` is true (none is today) is raised the same way and is also logged at error level through your app's `ILogger`, naming `quota_exceeded`, at most once a minute per middleware; set `OnError` to send that line somewhere else. A lookup that was not capped logs nothing.
 
 ## Cost and latency
 
@@ -167,7 +167,7 @@ Beyond a few million distinct visitors a day, stop calling the API per request: 
 
 ## Absent is not false
 
-The free plan leaves out `IsHosting`, `IsCdn`, the four proxy flags, the seven network and service flags from `IsCarrier` to `IsBittorrent`, `IsBot`, `Bot`, `Company`, `Abuse` and the AS's `Type`, and of the detail behind each flag it answers only Tor's and relay's. A field your plan does not include is `null`, which means "not in your plan" rather than "checked, and no". `Asn.Type` is a `string?`, and `IsVpn` a `bool?`: both read `null` on an answer without them, never an empty string or `false`.
+A free key's answer leaves out `IsHosting`, `IsCdn`, the four proxy flags, the seven network and service flags from `IsCarrier` to `IsBittorrent`, `IsBot`, `Bot`, `Company`, `Abuse` and the AS's `Type`, and of the detail behind each flag it answers only Tor's and relay's. A field your plan does not include is `null`, which means "not in your plan" rather than "checked, and no". `Asn.Type` is a `string?`, and `IsVpn` a `bool?`: both read `null` on an answer without them, never an empty string or `false`.
 
 ```csharp
 found.Result.IsHosting == true   // when you only want the flag
