@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.2 - 2026-12-05
+
+### Features
+
+- Require VPNDetection 7.2.0: ISP Proxy IP and a spent quota's log: a `BlockCondition` can name `is_ispproxy` and `ispproxy`, and a key past its quota (a 429 `quota_exceeded`) is logged through the app's `ILogger`, or `OnError`, at most once a minute; the request still passes with the failure on `Lookup.Error` and `FailClosed` still refuses it ([`57c1ede`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/57c1ede4e8d354fb3e0eee97995da783736ebd4e))
+
 ## 5.0.1 - 2026-11-29
 
 ### Features
