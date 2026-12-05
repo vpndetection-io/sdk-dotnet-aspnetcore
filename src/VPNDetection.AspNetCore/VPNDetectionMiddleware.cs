@@ -32,9 +32,9 @@ public sealed class VPNDetectionOptions : MiddlewareOptions<HttpContext>
 /// <para>
 /// A lookup refused because the organization's quota is spent (<c>quota_exceeded</c>, a 429) is a
 /// failed one: the request passes with the failure on <see cref="Lookup.Error"/> and no answer
-/// attached, and <c>FailClosed</c> refuses it. An answer whose <c>cap_reached</c> is true (none is
-/// today) is raised the same way, and the app's logger records an error naming it at most once a
-/// minute, unless <c>OnError</c> names another place.
+/// attached, and <c>FailClosed</c> refuses it. The app's logger records an error naming
+/// <c>quota_exceeded</c> at most once a minute, unless <c>OnError</c> names another place, and an
+/// answer whose <c>cap_reached</c> is true (none is today) is raised and logged the same way.
 /// </para>
 /// </remarks>
 public sealed class VPNDetectionMiddleware

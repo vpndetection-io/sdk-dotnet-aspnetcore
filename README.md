@@ -149,7 +149,7 @@ Set `FailClosed = true` to block instead. Private addresses are answered locally
 
 ### When your quota is spent
 
-A key whose organization has spent its quota, or a paid key that has reached its overage cap, is refused with a `429` without `Retry-After`, which the client raises as `quota_exceeded` and never retries until the quota resets. The middleware treats it as any failed lookup: the request passes with the error on `Lookup.Error` and no answer attached, no `BlockCondition` is evaluated, and `FailClosed` refuses it. An answer whose `cap_reached` is true (none is today) is raised the same way and is also logged at error level through your app's `ILogger`, naming `quota_exceeded`, at most once a minute per middleware; set `OnError` to send that line somewhere else. A lookup that was not capped logs nothing.
+A key whose organization has spent its quota, or a paid key that has reached its overage cap, is refused with a `429` without `Retry-After`, which the client raises as `quota_exceeded` and never retries until the quota resets. The middleware treats it as any failed lookup: the request passes with the error on `Lookup.Error` and no answer attached, no `BlockCondition` is evaluated, and `FailClosed` refuses it. It is also logged at error level through your app's `ILogger`, naming `quota_exceeded`, at most once a minute per middleware, so a site whose key ran out sees it; set `OnError` to send that line somewhere else. An answer whose `cap_reached` is true (none is today) is raised and logged the same way. A lookup that failed for another reason logs no such line.
 
 ## Cost and latency
 
@@ -167,7 +167,7 @@ Beyond a few million distinct visitors a day, stop calling the API per request: 
 
 ## Absent is not false
 
-A free key's answer leaves out `IsHosting`, `IsCdn`, the four proxy flags, the seven network and service flags from `IsCarrier` to `IsBittorrent`, `IsBot`, `Bot`, `Company`, `Abuse` and the AS's `Type`, and of the detail behind each flag it answers only Tor's and relay's. A field your plan does not include is `null`, which means "not in your plan" rather than "checked, and no". `Asn.Type` is a `string?`, and `IsVpn` a `bool?`: both read `null` on an answer without them, never an empty string or `false`.
+A free key's answer leaves out `IsHosting`, `IsCdn`, the five proxy flags (`IsIspproxy` and `Ispproxy` among them), the seven network and service flags from `IsCarrier` to `IsBittorrent`, `IsBot`, `Bot`, `Company`, `Abuse` and the AS's `Type`, and of the detail behind each flag it answers only Tor's and relay's. A field your plan does not include is `null`, which means "not in your plan" rather than "checked, and no". `Asn.Type` is a `string?`, and `IsVpn` a `bool?`: both read `null` on an answer without them, never an empty string or `false`.
 
 ```csharp
 found.Result.IsHosting == true   // when you only want the flag
