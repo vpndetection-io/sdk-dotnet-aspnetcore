@@ -116,15 +116,17 @@ public class SpentQuotaLookupTests
         Assert.DoesNotContain(logged.Entries, IsOurs);
     }
 
+    // The kind each failure is attached as, so the test fails with the middleware removed: through
+    // 5.0.2 it asserted only what an app with no middleware also shows, no line and no QuotaExceeded.
     [Theory]
-    [InlineData(500)]
-    [InlineData(401)]
-    [InlineData(403)]
-    [InlineData(400)]
-    public async Task AFailureThatIsNotQuotaExceededWritesNoSuchLine(int status)
+    [InlineData(500, "ServerError")]
+    [InlineData(401, "Unauthorized")]
+    [InlineData(403, "Forbidden")]
+    [InlineData(400, "BadRequest")]
+    public async Task AFailureThatIsNotQuotaExceededWritesNoSuchLine(int status, string kind)
     {
         var logged = new CapturedLogs();
-        var (client, _) = Stub.Serving("""{"error":"no"}""", status);
+        var (client, handler) = Stub.Serving("""{"error":"no"}""", status);
         using var host = await Host(
             o =>
             {
@@ -136,8 +138,10 @@ public class SpentQuotaLookupTests
 
         var body = JsonDocument.Parse(await (await host.GetTestClient().GetAsync("/")).Content.ReadAsStringAsync()).RootElement;
 
+        Assert.True(body.GetProperty("attached").GetBoolean());
         Assert.False(body.GetProperty("result").GetBoolean());
-        Assert.NotEqual("QuotaExceeded", body.GetProperty("error_kind").GetString());
+        Assert.Equal(kind, body.GetProperty("error_kind").GetString());
+        Assert.Equal(new[] { PublicIp }, handler.Asked);
         Assert.DoesNotContain(logged.Entries, e => IsOurs(e) && e.Message.Contains("quota_exceeded", StringComparison.Ordinal));
         Assert.DoesNotContain(logged.Entries, e => IsOurs(e) && e.Level >= LogLevel.Error);
     }
