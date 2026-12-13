@@ -75,6 +75,8 @@ new[]
 
 Values are matched by equality, strings without regard to case. An array means any-of. A term on a member the answer holds as a list, such as `pubproxy`'s `protocols` or the `web` rows, matches when any one element does: `new Condition { ["web"] = new Condition { ["port"] = 443 } }` blocks an address with a web server on port 443, and every member of an object term must hold on the same row. `Bound.Gte`, `Gt`, `Lte` and `Lt` compare numbers and chain into a range (`Bound.Gte(5).AndLt(100)`); every bound you give must hold. A condition on `is_bot` or `asn.type` needs a Data plan key: on a free key the answer lacks the member, so the term never matches and `OnMissingField` reports it by its path. Members set to `false` or `null` are ignored, so a condition states the signals you act on; one that constrains nothing would match every request, and is refused when the app starts rather than silently blocking all your traffic.
 
+Set these options in code, as above. Binding `VPNDetectionOptions` from `appsettings.json` with `Bind` is not supported. The configuration binder reads a condition's values as strings and empty objects, so the condition blocks nobody, and it drops a misspelled key without a warning. To keep a value in configuration, read it into the option yourself, as the examples do with the API key.
+
 Replace the refusal with `OnBlocked`:
 
 ```csharp
