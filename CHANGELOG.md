@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.3 - 2026-12-13
+
+### Fixes
+
+- Require VPNDetection 7.2.1: a cache TTL or size the client cannot hold is refused when it is built ([`8d6155e`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/8d6155e511c8e463608d8bef6fd63dd311b307e4))
+
 ## 5.0.2 - 2026-12-05
 
 ### Features
