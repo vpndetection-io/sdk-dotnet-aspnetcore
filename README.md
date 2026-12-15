@@ -17,7 +17,7 @@ dotnet add package VPNDetection.AspNetCore
 
 Targets `net8.0`, so it loads on .NET 8 and every later runtime.
 
-**Start with a free API key**, no card needed: create one in the [console](https://app.vpndetection.io) and pass it in. A free key answers the core answer on its organization's quota: VPN, Tor and relay detection, the hostname, and the country and network behind the address. Past the quota, each lookup fails with `quota_exceeded` until the quota resets, and the middleware lets the request through ([When a lookup fails](#when-a-lookup-fails)). The Data plan answers every field, the hosting, CDN and proxy flags, the provider behind each flag, whether a bot uses the address (`is_bot`), whose bot it is (`bot`) and the AS's type among them.
+**Start with a free API key**, no card needed: create one in the [console](https://app.vpndetection.io) and pass it in. A free key answers the core answer on its organization's quota: VPN, Tor and relay detection, the hostname, and the country and network behind the address. Past the quota, each lookup fails with `quota_exceeded` until the quota resets, and the middleware lets the request through ([When a lookup fails](#when-a-lookup-fails)). A paid plan answers more fields, each plan its own set ([pricing](https://vpndetection.io/pricing)): the hosting, CDN and proxy flags, the provider behind each flag, whether a bot uses the address (`is_bot`), whose bot it is (`bot`) and the AS's type among them. A field your plan does not answer is absent from the answer.
 
 ```csharp
 using VPNDetection.AspNetCore;
@@ -73,7 +73,7 @@ new[]
 }
 ```
 
-Values are matched by equality, strings without regard to case. An array means any-of. A term on a member the answer holds as a list, such as `pubproxy`'s `protocols` or the `web` rows, matches when any one element does: `new Condition { ["web"] = new Condition { ["port"] = 443 } }` blocks an address with a web server on port 443, and every member of an object term must hold on the same row. `Bound.Gte`, `Gt`, `Lte` and `Lt` compare numbers and chain into a range (`Bound.Gte(5).AndLt(100)`); every bound you give must hold. A condition on `is_bot` or `asn.type` needs a Data plan key: on a free key the answer lacks the member, so the term never matches and `OnMissingField` reports it by its path. Members set to `false` or `null` are ignored, so a condition states the signals you act on; one that constrains nothing would match every request, and is refused when the app starts rather than silently blocking all your traffic.
+Values are matched by equality, strings without regard to case. An array means any-of. A term on a member the answer holds as a list, such as `pubproxy`'s `protocols` or the `web` rows, matches when any one element does: `new Condition { ["web"] = new Condition { ["port"] = 443 } }` blocks an address with a web server on port 443, and every member of an object term must hold on the same row. `Bound.Gte`, `Gt`, `Lte` and `Lt` compare numbers and chain into a range (`Bound.Gte(5).AndLt(100)`); every bound you give must hold. A condition on `is_bot` or `asn.type` needs a plan that answers it: on a key whose plan does not, the answer lacks the member, so the term never matches and `OnMissingField` reports it by its path. Members set to `false` or `null` are ignored, so a condition states the signals you act on; one that constrains nothing would match every request, and is refused when the app starts rather than silently blocking all your traffic.
 
 Set these options in code, as above. Binding `VPNDetectionOptions` from `appsettings.json` with `Bind` is not supported. The configuration binder reads a condition's values as strings and empty objects, so the condition blocks nobody, and it drops a misspelled key without a warning. To keep a value in configuration, read it into the option yourself, as the examples do with the API key.
 
@@ -89,7 +89,7 @@ o.OnBlocked = (context, lookup) =>
 
 ## Let a verified crawler through
 
-A condition such as `is_vpn` or `is_hosting` refuses Googlebot too, since a search engine crawls from its own datacenter. Set `AllowBots` and the middleware sends each request's own `User-Agent` with its lookup when it names a crawler; on a paid plan a request whose answer's verdict is `Verified` (the agent's operator vouches for this address) is never refused, whatever the condition matches, and the answer is still attached:
+A condition such as `is_vpn` or `is_hosting` refuses Googlebot too, since a search engine crawls from its own datacenter. Set `AllowBots` and the middleware sends each request's own `User-Agent` with its lookup when it names a crawler; on a plan that answers it, a request whose answer's verdict is `Verified` (the agent's operator vouches for this address) is never refused, whatever the condition matches, and the answer is still attached:
 
 ```csharp
 app.UseVPNDetection(o =>
@@ -100,7 +100,7 @@ app.UseVPNDetection(o =>
 });
 ```
 
-The verdict is on the answer as `user_agent` (`lookup.Result.UserAgent`: the agent it names, its kind, and `Verified`, `Spoofed`, `Unverifiable` or `Not_bot`), so with `AllowBots` on a condition can refuse a forged crawler: `new Condition { ["user_agent"] = new Condition { ["verdict"] = "spoofed" } }`. Any other agent, or none, is not sent, since its verdict could only be `Not_bot`. One address is looked up with at most four crawler agents an hour: past those its lookup sends none, and a request passes as a crawler only where the answer's `Bot.Verified` is true. It is off by default, which keeps one cached answer per address rather than one per agent. `AllowBots` reads the verdict, a Data plan member, so an app on a free key gets no bot pass: no answer carries a verdict, nothing is let through and `OnMissingField` says so once.
+The verdict is on the answer as `user_agent` (`lookup.Result.UserAgent`: the agent it names, its kind, and `Verified`, `Spoofed`, `Unverifiable` or `Not_bot`), so with `AllowBots` on a condition can refuse a forged crawler: `new Condition { ["user_agent"] = new Condition { ["verdict"] = "spoofed" } }`. Any other agent, or none, is not sent, since its verdict could only be `Not_bot`. One address is looked up with at most four crawler agents an hour: past those its lookup sends none, and a request passes as a crawler only where the answer's `Bot.Verified` is true. It is off by default, which keeps one cached answer per address rather than one per agent. `AllowBots` reads the verdict, and not every plan answers it ([pricing](https://vpndetection.io/pricing)): on a key whose plan does not, an app gets no bot pass: no answer carries a verdict, nothing is let through and `OnMissingField` says so once.
 
 ## Where the client address comes from
 
