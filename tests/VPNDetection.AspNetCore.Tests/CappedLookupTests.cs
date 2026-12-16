@@ -16,7 +16,7 @@ using Xunit;
 namespace VPNDetection.AspNetCore.Tests;
 
 /// <summary>
-/// A lookup whose organization's lookups with every field are used is a failed one: the base raises
+/// A lookup whose organization's quota is used up is a failed one: the base raises
 /// <c>quota_exceeded</c> with the basics, so the request fails open with nothing attached and no
 /// condition evaluated, <c>FailClosed</c> refuses it as any failed lookup, and an error is logged,
 /// naming it, at most once a minute.
