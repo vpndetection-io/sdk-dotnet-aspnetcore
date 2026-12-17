@@ -17,7 +17,7 @@ dotnet add package VPNDetection.AspNetCore
 
 Targets `net8.0`, so it loads on .NET 8 and every later runtime.
 
-**Start with a free API key**, no card needed: create one in the [console](https://app.vpndetection.io) and pass it in. A free key answers the core answer on its organization's quota: VPN, Tor and relay detection, the hostname, and the country and network behind the address. Past the quota, each lookup fails with `quota_exceeded` until the quota resets, and the middleware lets the request through ([When a lookup fails](#when-a-lookup-fails)). A paid plan answers more fields, each plan its own set ([pricing](https://vpndetection.io/pricing)): the hosting, CDN and proxy flags, the provider behind each flag, whether a bot uses the address (`is_bot`), whose bot it is (`bot`) and the AS's type among them. A field your plan does not answer is absent from the answer.
+**Start with a free API key**, no card needed: create one in the [console](https://app.vpndetection.io) and pass it in. A free key returns the core fields on its organization's quota: VPN, Tor and relay detection, the hostname, and the country and network behind the address. Past the quota, each lookup fails with `quota_exceeded` until the quota resets, and the middleware lets the request through ([When a lookup fails](#when-a-lookup-fails)). A paid plan answers more fields, each plan its own set ([pricing](https://vpndetection.io/pricing)): the hosting, CDN and proxy flags, the provider behind each flag, whether a bot uses the address (`is_bot`), whose bot it is (`bot`) and the AS's type among them. A field your plan does not answer is absent from the answer.
 
 ```csharp
 using VPNDetection.AspNetCore;
