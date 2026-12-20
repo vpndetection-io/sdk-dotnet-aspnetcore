@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.4 - 2026-12-20
+
+### Fixes
+
+- Require VPNDetection 7.2.2: a NaN bound is refused when it is built, and a redirect without a link is retried ([`178e757`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/178e757c0508c3a5a6c8d0056d7ca8ff872d7377))
+
 ## 5.0.3 - 2026-12-13
 
 ### Fixes
