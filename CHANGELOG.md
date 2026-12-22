@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.5 - 2026-12-22
+
+### Fixes
+
+- Require VPNDetection 7.2.3: one warning for private client addresses, however many ([`6beac07`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/6beac0730101e11c068b40d61c29ba1ff523d74b))
+
 ## 5.0.4 - 2026-12-20
 
 ### Fixes
