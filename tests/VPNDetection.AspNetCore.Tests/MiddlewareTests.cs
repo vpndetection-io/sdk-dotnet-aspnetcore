@@ -400,6 +400,62 @@ public class MiddlewareTests
         Assert.True(body.GetProperty("is_bogon").GetBoolean());
     }
 
+    // ASP.NET Core writes a link-local peer with the zone it arrived on, fe80::1%12, which the
+    // default selector passes on as it is.
+    [Fact]
+    public async Task ALinkLocalPeerWithItsZoneIsAnsweredLocallyAndWarnedOfOnce()
+    {
+        var (client, handler) = Stub.Serving(Stub.Lookup(isVpn: true));
+        var warnings = new List<string>();
+        using var host = await Host(
+            o =>
+            {
+                o.Client = client;
+                o.OnWarn = warnings.Add;
+            },
+            peer: new IPAddress(IPAddress.Parse("fe80::1").GetAddressBytes(), 12));
+
+        await Json(host, "/");
+        var body = await Json(host, "/");
+
+        Assert.Equal("fe80::1%12", body.GetProperty("ip").GetString());
+        Assert.True(body.GetProperty("is_bogon").GetBoolean());
+        Assert.Single(warnings);
+        Assert.Empty(handler.Asked);
+    }
+
+    // A header a visitor writes can name a new private address on every request, so the warning is
+    // said once for its kind rather than once an address.
+    [Fact]
+    public async Task ThePrivateAddressWarningIsSaidOnceWhateverTheAddress()
+    {
+        var corpus = Corpus.Data.GetProperty("middleware").GetProperty("bogonWarning");
+        var expected = corpus.GetProperty("warnings").GetInt32();
+        var (client, handler) = Stub.Serving(Stub.Lookup(isVpn: true));
+        var warnings = new List<string>();
+        using var host = await Host(o =>
+        {
+            o.Client = client;
+            o.IpSelector = IpSelectors.Header("CF-Connecting-IP");
+            o.BlockCondition = new[] { new Condition { ["is_hosting"] = true } };
+            o.OnWarn = warnings.Add;
+        });
+
+        foreach (var ip in corpus.GetProperty("ips").EnumerateArray())
+        {
+            var body = await Json(host, "/", ("CF-Connecting-IP", ip.GetString()!));
+            Assert.True(body.GetProperty("is_bogon").GetBoolean(), ip.GetString());
+        }
+
+        Assert.Equal(expected, warnings.Count);
+        Assert.Empty(handler.Asked);
+
+        // A warning of another kind is still said.
+        await Json(host, "/", ("CF-Connecting-IP", PublicIp));
+        Assert.Equal(expected + 1, warnings.Count);
+        Assert.Contains("is_hosting", warnings[^1]);
+    }
+
     // Built exactly as the README builds it, the key from configuration and nothing else, set and
     // unset: every other test hands the middleware a client. The loopback peer is a bogon, so the
     // answer is the middleware's own and nothing leaves the machine.
