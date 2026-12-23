@@ -112,7 +112,29 @@ public class AllowBotsTests
         Assert.DoesNotContain(warnings, message => message.Contains("does not include", StringComparison.Ordinal));
     }
 
-    private static async Task<HttpResponseMessage> Send(WebApplication app, string? agent)
+    // A header a visitor writes can name one address under any zone, so a zoned text sends no agent
+    // and earns none past the address's four.
+    [Fact]
+    public async Task ANewZoneOnAnAddressEarnsNoFreshAgents()
+    {
+        const string Address = "2606:4700:4700::1111";
+        await using var api = await AgentApi.StartAsync("verified");
+        await using var app = await App(api, allowBots: true, ipHeader: "CF-Connecting-IP");
+
+        for (var n = 1; n <= 4; n++)
+        {
+            await Send(app, $"Examplebot/{n}.0", Address);
+        }
+        for (var n = 5; n <= 8; n++)
+        {
+            await Send(app, $"Examplebot/{n}.0", $"{Address}%{n}");
+        }
+
+        Assert.Equal(8, api.Agents.Count);
+        Assert.Equal(4, api.Agents.Count(agent => agent is not null));
+    }
+
+    private static async Task<HttpResponseMessage> Send(WebApplication app, string? agent, string? ip = null)
     {
         var client = app.GetTestClient();
         var request = new HttpRequestMessage(HttpMethod.Get, "/");
@@ -123,6 +145,10 @@ public class AllowBotsTests
         {
             request.Headers.TryAddWithoutValidation("User-Agent", agent);
         }
+        if (ip is not null)
+        {
+            request.Headers.TryAddWithoutValidation("CF-Connecting-IP", ip);
+        }
         return await client.SendAsync(request);
     }
 
@@ -130,7 +156,8 @@ public class AllowBotsTests
     private static async Task<WebApplication> App(
         AgentApi api, bool allowBots, string? key = "vd_example_key", List<string>? warnings = null,
         string peer = PublicIp, Condition? condition = null,
-        MiddlewareOptions<HttpContext>.MissingField onMissing = MiddlewareOptions<HttpContext>.MissingField.Warn)
+        MiddlewareOptions<HttpContext>.MissingField onMissing = MiddlewareOptions<HttpContext>.MissingField.Warn,
+        string? ipHeader = null)
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
@@ -146,6 +173,10 @@ public class AllowBotsTests
             o.BaseUrl = api.BaseUrl;
             o.AllowBots = allowBots;
             o.OnMissingField = onMissing;
+            if (ipHeader is not null)
+            {
+                o.IpSelector = IpSelectors.Header(ipHeader);
+            }
             if (warnings is not null)
             {
                 o.OnWarn = warnings.Add;

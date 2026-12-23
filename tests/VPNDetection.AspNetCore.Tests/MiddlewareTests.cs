@@ -456,6 +456,28 @@ public class MiddlewareTests
         Assert.Contains("is_hosting", warnings[^1]);
     }
 
+    // Any text may follow a zone's %, and a visitor can write the header it is in.
+    [Fact]
+    public async Task ThePrivateAddressWarningNamesTheAddressWithoutItsZone()
+    {
+        var (client, handler) = Stub.Serving(Stub.Lookup(isVpn: true));
+        var warnings = new List<string>();
+        using var host = await Host(o =>
+        {
+            o.Client = client;
+            o.IpSelector = IpSelectors.Header("CF-Connecting-IP");
+            o.OnWarn = warnings.Add;
+        });
+
+        var body = await Json(host, "/", ("CF-Connecting-IP", "fe80::1%forged log text"));
+
+        var warning = Assert.Single(warnings);
+        Assert.Contains("as fe80::1, which is not a public address", warning, StringComparison.Ordinal);
+        Assert.DoesNotContain("forged", warning, StringComparison.Ordinal);
+        Assert.Equal("fe80::1%forged log text", body.GetProperty("ip").GetString());
+        Assert.Empty(handler.Asked);
+    }
+
     // Built exactly as the README builds it, the key from configuration and nothing else, set and
     // unset: every other test hands the middleware a client. The loopback peer is a bogon, so the
     // answer is the middleware's own and nothing leaves the machine.
