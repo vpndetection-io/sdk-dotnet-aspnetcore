@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.6 - 2026-12-23
+
+### Fixes
+
+- Require VPNDetection 7.2.4: AllowBots remembers only a public address, and a warning leaves out an address's zone ([`f862b24`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/f862b24a9325895e0e961fe6995d6c92659f3ba3))
+
 ## 5.0.5 - 2026-12-22
 
 ### Fixes
