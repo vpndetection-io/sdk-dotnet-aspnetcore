@@ -183,7 +183,7 @@ The app's log gets an error, at most one a minute, when it's your quota that is 
 
 Somebody new waits for one lookup, never longer than 2.5 seconds, and it isn't tried again. For the hour that follows their answer comes out of memory, which holds 10,000 addresses. Two servers have two memories. A site with more visitors than its quota can [look them up in a file](https://docs.vpndetection.io/get-started/api-or-database?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore) instead.
 
-An app that already has a [`VpnDetectionClient`](https://docs.vpndetection.io/integrations/dotnet?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore) can pass it as `o.Client` and share one cache. Then the client's settings count and the middleware's `Timeout` and `Retries` don't, so build it with a short `RequestTimeout` and `Retries = 0`.
+An app that already has a [`VpnDetectionClient`](https://docs.vpndetection.io/sdks/dotnet?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore) can pass it as `o.Client` and share one cache. Then the client's settings count and the middleware's `Timeout` and `Retries` don't, so build it with a short `RequestTimeout` and `Retries = 0`.
 
 ## Options
 
