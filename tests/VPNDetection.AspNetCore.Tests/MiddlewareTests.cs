@@ -478,8 +478,8 @@ public class MiddlewareTests
         Assert.Empty(handler.Asked);
     }
 
-    // Built exactly as the README builds it, the key from configuration and nothing else, set and
-    // unset: every other test hands the middleware a client. The loopback peer is a bogon, so the
+    // Built with the key from configuration and nothing else, set as the README has it, and unset,
+    // where the README's own app stops: every other test hands the middleware a client. The loopback peer is a bogon, so the
     // answer is the middleware's own and nothing leaves the machine.
     [Theory]
     [InlineData("vd_example_key")]
@@ -508,7 +508,7 @@ public class MiddlewareTests
         Assert.Equal("bogon", await app.GetTestClient().GetStringAsync("/"));
     }
 
-    // The README's setup again, from a PUBLIC peer with a forged X-Forwarded-For, the lookup
+    // The same setup again, from a PUBLIC peer with a forged X-Forwarded-For, the lookup
     // answered by a recording API: a middleware that dropped the key, or read the header by
     // default, would pass the test above, since a loopback peer is answered with no request.
     [Theory]
