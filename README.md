@@ -123,7 +123,7 @@ app.UseVPNDetection(o =>
 });
 ```
 
-Any one of the three is enough to refuse somebody, and all its terms have to hold. Names are spelled as the API spells them, and [the other things a condition can say](https://docs.vpndetection.io/get-started/web-apps?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore) are the same in every framework. The last one is a datacenter proxy we've seen five times or more, and needs [a paid plan that answers `dcproxy`](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore). On a smaller plan it never matches, and a warning tells you so. The warning is for whole fields. If your plan has `vpn` without its `confidence`, or `location` without its `city`, a condition on the missing part never matches and nothing is said, so check [what yours answers](https://docs.vpndetection.io/get-started/plans-and-fields?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore) first.
+Any one of the three is enough to refuse somebody, and all its terms have to hold. Names are spelled as the API spells them, and [the other things a condition can say](https://docs.vpndetection.io/get-started/web-apps?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore) are the same in every framework. The last one is a datacenter proxy we've seen five times or more, and needs [a paid plan that answers `dcproxy`](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore). On a smaller plan it never matches, and a warning tells you so. It names a missing part of a field too, such as `vpn.confidence` or `location.city`. [What your plan answers](https://docs.vpndetection.io/get-started/plans-and-fields?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore) has the whole list.
 
 Two things a condition won't do:
 
@@ -177,7 +177,7 @@ If the rule is in your endpoint, `AllowBots` still has the claim checked, and th
 
 The request goes on, with the reason in `Error`, and conditions aren't tried. `o.FailClosed = true` refuses instead, and it won't lock you out of localhost, since private addresses need no lookup. It holds for every request the middleware sees, so on the day your quota is used the whole site is shut. To shut the admin pages alone, leave it off here and mount a second one with `FailClosed` for them: `app.UseWhen(c => c.Request.Path.StartsWithSegments("/admin"), admin => admin.UseVPNDetection(/* ... */))`.
 
-The app's log gets an error, at most one a minute, when it's your quota that is used up. Every other failure is silent, a wrong key included, and then the whole world gets in. So log `Error.Kind` yourself, as the bid endpoint does. [What each moment should do without an answer](https://docs.vpndetection.io/get-started/production?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore) differs.
+The app's log says that nobody is being checked: an error when your quota is used up or your key is refused, and a warning when a lookup fails for a passing reason, such as a timeout or a rate limit. Each comes at most once a minute. A `BadRequest` isn't logged, since a visitor can cause one. [What each moment should do without an answer](https://docs.vpndetection.io/get-started/production?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore) differs.
 
 ## What it costs a visitor
 

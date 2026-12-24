@@ -143,7 +143,8 @@ public class SpentQuotaLookupTests
         Assert.Equal(kind, body.GetProperty("error_kind").GetString());
         Assert.Equal(new[] { PublicIp }, handler.Asked);
         Assert.DoesNotContain(logged.Entries, e => IsOurs(e) && e.Message.Contains("quota_exceeded", StringComparison.Ordinal));
-        Assert.DoesNotContain(logged.Entries, e => IsOurs(e) && e.Level >= LogLevel.Error);
+        // A refused key has an error line of its own, which is not the quota's.
+        Assert.Equal(status is 401 or 403 ? 1 : 0, logged.Entries.Count(e => IsOurs(e) && e.Level >= LogLevel.Error));
     }
 
     [Fact]

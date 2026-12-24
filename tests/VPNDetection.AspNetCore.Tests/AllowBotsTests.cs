@@ -70,7 +70,9 @@ public class AllowBotsTests
 
         Assert.Equal(HttpStatusCode.Forbidden, answer.StatusCode);
         Assert.Equal(new string?[] { Googlebot }, api.Agents);
-        Assert.Contains("no crawler is let through", Assert.Single(warnings), StringComparison.Ordinal);
+        Assert.Equal(2, warnings.Count);
+        Assert.Contains("no API key", warnings[0], StringComparison.Ordinal);
+        Assert.Contains("no crawler is let through", warnings[1], StringComparison.Ordinal);
     }
 
     [Fact]
