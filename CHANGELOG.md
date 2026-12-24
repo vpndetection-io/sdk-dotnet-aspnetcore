@@ -2,6 +2,17 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.7 - 2026-12-24
+
+### Features
+
+- Require VPNDetection 7.3.0: log refused keys, cut long User-Agents, refuse dictionary bounds ([`13623b0`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/13623b08aa64c59235f8f89eaa10b5e7b1027167))
+
+### Fixes
+
+- Warnings go to the app's log unless OnWarn says otherwise ([`cbcfa93`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/cbcfa93b1208cd618478e77b17b6571198601e36))
+- A blocked visitor gets 403 in an app published trimmed, not 500 ([`d7cdcaa`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/d7cdcaa28ee712f69f38baffa375ccb17caa8743))
+
 ## 5.0.6 - 2026-12-23
 
 ### Fixes
