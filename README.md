@@ -171,7 +171,7 @@ Put `.RequireRateLimiting("hidden")` on the endpoint. Many strangers can share a
 
 A rule on `is_hosting` refuses most crawlers, and Stripe's webhooks along with them. With `o.AllowBots = true`, the `User-Agent` of anything that calls itself a bot goes along with the lookup, and if the address proves the name, your conditions no longer apply to it. Not every plan answers that. On one that doesn't, the real Googlebot is refused with the rest, and a warning says why.
 
-If the rule is in your endpoint, `AllowBots` still has the claim checked, and the endpoint has to ask how it went: `bidder.Result.UserAgent?.Verdict == VPNDetection.Verdict.Verified`, before it looks at `IsHosting`. To refuse the pretenders and nobody else, make the condition `["user_agent"] = new Condition { ["verdict"] = "spoofed" }`.
+If the rule is in your endpoint, `AllowBots` still has the claim checked, and the endpoint has to ask how it went, before it looks at `IsHosting`: `bidder.Result.UserAgent?.Verdict == VPNDetection.Verdict.Verified || bidder.Result.Bot?.Verified == true`. The second half is for an address that has used more than four crawler agents in an hour. The middleware sends no further ones, and `Bot.Verified` still says whether the address is a crawler's. To refuse the pretenders and nobody else, make the condition `["user_agent"] = new Condition { ["verdict"] = "spoofed" }`.
 
 ## If no answer comes
 
