@@ -100,7 +100,7 @@ app.UseForwardedHeaders(new()
 - **With Cloudflare straight in front of the app**, read the header it writes: `o.IpSelector = IpSelectors.Header("CF-Connecting-IP")`. Anyone who can reach the app without Cloudflare can write it too, so let only Cloudflare's addresses in.
 - **`ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`** does it all without code, and believes whoever connects. Use it only where nobody but the proxy can reach the app.
 
-To see which address it settled on, look at `GetVPNDetection()?.Ip`. When that is a private one, the middleware warns you as well that it "is not a public address", which is normal on a laptop and nowhere else. The warning comes once, on standard error, unless you send it to your log: `o.OnWarn = message => app.Logger.LogWarning("{Message}", message)`. [The visitor's address](https://docs.vpndetection.io/get-started/visitor-address?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore) has a test to run from outside.
+To see which address it settled on, look at `GetVPNDetection()?.Ip`. When that is a private one, the middleware warns you as well that it "is not a public address", which is normal on a laptop and nowhere else. The warning comes once, in your app's log, unless `o.OnWarn` sends it somewhere else. [The visitor's address](https://docs.vpndetection.io/get-started/visitor-address?utm_source=readme&utm_medium=referral&utm_campaign=sdk-dotnet-aspnetcore) has a test to run from outside.
 
 ## Refuse without an endpoint
 
@@ -199,7 +199,7 @@ An app that already has a [`VpnDetectionClient`](https://docs.vpndetection.io/sd
 | `Timeout`, `Retries` | 2.5 seconds, 0 | how long a request may wait |
 | `Client` | its own | a client to share |
 | `OnMissingField` | `Warn` | `VPNDetectionOptions.MissingField.Throw` turns a condition your plan can't answer into an exception, for a test server |
-| `OnWarn`, `OnError` | standard error, the app's log | where messages go |
+| `OnWarn`, `OnError` | the app's log | where warnings and errors go |
 
 ## When a flag is `null`
 

@@ -53,10 +53,12 @@ public sealed class VPNDetectionMiddleware
         RequestDelegate next, VPNDetectionOptions options, ILogger<VPNDetectionMiddleware>? logger = null)
     {
         ArgumentNullException.ThrowIfNull(options);
-        // The app's own logger, at error level, unless the caller said where the error goes.
-        if (options.OnError is null && logger is not null)
+        // The app's own logger, unless the caller said where a message goes. Set before the core is
+        // built, which warns when there is no key.
+        if (logger is not null)
         {
-            options.OnError = message => logger.LogError("{Message}", message);
+            options.OnError ??= message => logger.LogError("{Message}", message);
+            options.OnWarn ??= message => logger.LogWarning("{Message}", message);
         }
         this.next = next;
         this.core = new Core<HttpContext>(options, IpSelectors.Default);
