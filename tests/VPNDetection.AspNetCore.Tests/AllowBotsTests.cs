@@ -238,8 +238,12 @@ public class AllowBotsTests
                 {
                     answer["asn"] = new JsonObject
                     {
-                        ["asn"] = 9009, ["name"] = "M247 Europe SRL", ["domain"] = "m247global.com",
-                        ["prefix"] = "146.70.116.0/24", ["country"] = "RO", ["rpki_status"] = "valid",
+                        ["asn"] = 9009,
+                        ["name"] = "M247 Europe SRL",
+                        ["domain"] = "m247global.com",
+                        ["prefix"] = "146.70.116.0/24",
+                        ["country"] = "RO",
+                        ["rpki_status"] = "valid",
                     };
                 }
                 context.Response.ContentType = "application/json";
