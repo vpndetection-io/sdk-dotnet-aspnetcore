@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.8 - 2026-12-25
+
+### Features
+
+- Require VPNDetection 7.4.0: refuse text that is no address, report withheld agents ([`f0c267c`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/f0c267c3b99ab0aef45cdf9c753c429f8084d41e))
+
 ## 5.0.7 - 2026-12-24
 
 ### Features
