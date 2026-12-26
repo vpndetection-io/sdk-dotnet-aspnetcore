@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.9 - 2026-12-26
+
+### Fixes
+
+- Require VPNDetection 7.4.1: refuse a null inside a detail, recognize 8 more crawlers ([`2037204`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/203720451319363e19397602af4606d1ed845bff))
+
 ## 5.0.8 - 2026-12-25
 
 ### Features
