@@ -32,9 +32,10 @@ public sealed class VPNDetectionOptions : MiddlewareOptions<HttpContext>
 /// A lookup that fails lets the request through with the failure on <see cref="Lookup.Error"/> and no
 /// answer attached, and <c>FailClosed</c> refuses it. The app's logger records an error when the
 /// organization's quota is spent (<c>quota_exceeded</c>) or the key is refused (<c>unauthorized</c>,
-/// <c>forbidden</c>), and a warning when the failure is a passing one (<c>network</c>,
-/// <c>server_error</c>, <c>rate_limited</c>), each at most once a minute. <c>OnError</c> and
-/// <c>OnWarn</c> send them elsewhere. A <c>bad_request</c> is not logged.
+/// <c>forbidden</c>) or the base URL is wrong (a <c>404</c>), and a warning when the failure is a
+/// passing one (<c>network</c>, <c>server_error</c>, <c>rate_limited</c>), each at most once a
+/// minute. <c>OnError</c> and <c>OnWarn</c> send them elsewhere. Any other <c>bad_request</c> is not
+/// logged.
 /// </para>
 /// </remarks>
 public sealed class VPNDetectionMiddleware
