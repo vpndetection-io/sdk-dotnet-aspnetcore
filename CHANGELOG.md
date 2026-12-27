@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.10 - 2026-12-27
+
+### Fixes
+
+- Require VPNDetection 7.4.2: log a wrong BaseUrl, and 4 more crawlers ([`2e22e17`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/2e22e175daefccfc030b43cdfdca4249b545f00f))
+
 ## 5.0.9 - 2026-12-26
 
 ### Fixes
