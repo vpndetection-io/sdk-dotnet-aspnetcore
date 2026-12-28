@@ -128,7 +128,7 @@ Any one of the three is enough to refuse somebody, and all its terms have to hol
 Two things a condition won't do:
 
 - **Come from `appsettings.json`.** Bind the options to a section and `true` arrives as the word "True", which matches nobody. The app starts, and nothing is said.
-- **Say "unless".** `false` is ignored, so `["is_hosting"] = true` refuses people on Cloudflare WARP whatever you write beside it, and `is_resproxy` or `is_mobproxy` refuses some of the iPhones on Private Relay. Decide about those three in the endpoint, relays first.
+- **Say "unless".** `false` is ignored, so `["is_hosting"] = true` refuses people on Cloudflare WARP whatever you write beside it, and `is_resproxy` or `is_mobproxy` refuses some of the iPhones on Private Relay. Decide about those three in the endpoint, relays first. There you can see how a proxy matched too: `Result.Resproxy?.Match` is `ProxyDetailMatch.Block` when the network had another IPv6 address of the same home or phone, and never this one.
 
 ## Look people up where it matters
 
