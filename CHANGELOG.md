@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.11 - 2026-12-28
+
+### Features
+
+- Require VPNDetection 7.5.0: say how a proxy matched, cut batches by size ([`c2dcdb5`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/c2dcdb59497449b333c21b1091bd8ddd8b4934f3))
+
 ## 5.0.10 - 2026-12-27
 
 ### Fixes
