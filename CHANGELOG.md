@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.12 - 2026-12-29
+
+### Fixes
+
+- Require VPNDetection 7.5.1: read a port in an address, refuse an @ past a host ([`2a4b34b`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/2a4b34bc46016a632e6399e0092ec2f7a6110d16))
+
 ## 5.0.11 - 2026-12-28
 
 ### Features
