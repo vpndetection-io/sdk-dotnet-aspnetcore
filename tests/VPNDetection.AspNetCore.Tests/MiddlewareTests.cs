@@ -554,6 +554,44 @@ public class MiddlewareTests
         Assert.Contains("constrains nothing", error.Message);
     }
 
+    [Fact]
+    public async Task AnEmptyConditionListStopsTheAppButAnUnsetOneAllowsEnrichment()
+    {
+        var (client, handler) = Stub.Serving(Stub.Lookup());
+        using var host = await Host(options =>
+        {
+            options.Client = client;
+            Assert.Null(options.BlockCondition);
+        }, IPAddress.Parse(PublicIp));
+        var attached = await Json(host, "/");
+        Assert.True(attached.GetProperty("attached").GetBoolean());
+        Assert.Equal(PublicIp, Assert.Single(handler.Asked));
+
+        var error = await Assert.ThrowsAsync<ArgumentException>(() => Host(o => o.BlockCondition = []));
+        Assert.Contains("empty", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AConditionOnIsBogonReachesALocalAnswerAndAPublicPeersAnswer()
+    {
+        var (client, handler) = Stub.Serving(Stub.Lookup(extra: ""","is_bogon":false"""));
+        using var host = await Host(o =>
+        {
+            o.Client = client;
+            o.IpSelector = IpSelectors.Header("X-Client-IP");
+            o.BlockCondition = [new Condition { ["is_bogon"] = true }];
+            o.OnMissingField = MiddlewareOptions<HttpContext>.MissingField.Throw;
+        });
+
+        var attached = await Json(host, "/", ("X-Client-IP", PublicIp));
+        Assert.False(attached.GetProperty("is_bogon").GetBoolean());
+        var request = new HttpRequestMessage(HttpMethod.Get, "/");
+        request.Headers.Add("X-Client-IP", "10.0.0.1");
+        var response = await host.GetTestClient().SendAsync(request);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(PublicIp, Assert.Single(handler.Asked));
+    }
+
     [Theory]
     [MemberData(nameof(CorpusConditions))]
     public async Task CorpusThroughThePipeline(string name, string why, JsonElement c)
