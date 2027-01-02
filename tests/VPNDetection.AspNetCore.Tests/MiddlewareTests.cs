@@ -592,6 +592,25 @@ public class MiddlewareTests
         Assert.Equal(PublicIp, Assert.Single(handler.Asked));
     }
 
+    [Fact]
+    public async Task MountedOptionsCanBeWrittenAsJsonWithACustomRefusal()
+    {
+        VPNDetectionOptions? mounted = null;
+        using var host = await Host(o =>
+        {
+            mounted = o;
+            o.ApiKey = "test-key";
+            o.OnBlocked = (context, _) => context.Response.WriteAsync("denied");
+            o.FailClosed = true;
+        });
+
+        var json = JsonSerializer.Serialize(mounted);
+
+        Assert.Contains("\"FailClosed\":true", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("OnBlocked", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("test-key", json, StringComparison.Ordinal);
+    }
+
     [Theory]
     [MemberData(nameof(CorpusConditions))]
     public async Task CorpusThroughThePipeline(string name, string why, JsonElement c)
