@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 3.0.4 are described by their release commits.
 
+## 5.0.13 - 2027-01-02
+
+### Features
+
+- Use VPNDetection 7.6.0 for database column choices and block conditions ([`507d752`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/507d752b9f8e45861ae73ec37caa0cda828af18b))
+
+### Fixes
+
+- Keep OnBlocked out of JSON when writing middleware options ([`d374032`](https://github.com/vpndetection-io/sdk-dotnet-aspnetcore/commit/d374032571be9fa9b29fac92686e708012a6612e))
+
 ## 5.0.12 - 2026-12-29
 
 ### Fixes
