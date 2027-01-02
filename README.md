@@ -190,7 +190,7 @@ An app that already has a [`VpnDetectionClient`](https://docs.vpndetection.io/sd
 | Option | Default | What it does |
 | --- | --- | --- |
 | `ApiKey` | none | your key |
-| `BlockCondition` | none | whom to refuse |
+| `BlockCondition` | none | whom to refuse. Leave it unset to let everyone through. An empty list stops the app at startup. |
 | `OnBlocked` | `403`, `{"error":"access denied"}` | writes the refusal |
 | `IpSelector` | `IpSelectors.Default` | where the address comes from: any function of the `HttpContext`. `IpSelectors.ForwardedFor(1)` counts from the right of `X-Forwarded-For`, and `ForwardedFor()` takes the left end, which a visitor can write |
 | `Skip` | nobody | requests to leave alone |
